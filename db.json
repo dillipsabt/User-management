@@ -1,0 +1,28 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "Aarav Sharma",
+      "email": "aarav.sharma@example.com",
+      "jobRole": "tech"
+    },
+    {
+      "id": 2,
+      "username": "Maya Patel",
+      "email": "maya.patel@example.com",
+      "jobRole": "id"
+    },
+    {
+      "id": 3,
+      "username": "Noah Williams",
+      "email": "noah.williams@example.com",
+      "jobRole": "gd"
+    },
+    {
+      "id": 4,
+      "username": "Emma Chen",
+      "email": "emma.chen@example.com",
+      "jobRole": "qa"
+    }
+  ]
+}

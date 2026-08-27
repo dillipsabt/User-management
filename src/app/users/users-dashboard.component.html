@@ -1,0 +1,108 @@
+<div class="workspace-shell">
+  <aside class="sidebar">
+    <a class="brand-lockup" routerLink="/users"><span class="brand-mark">DKS</span><span>Northstar</span></a>
+    <nav aria-label="Main navigation"><a class="nav-link active" routerLink="/users"><span aria-hidden="true">⌘</span>
+        People <span class="nav-badge">Team</span></a></nav>
+    <div class="sidebar-bottom">
+      <p>Workspace</p>
+      <div class="workspace-card"><span class="workspace-icon">N</span><span><strong>Northstar
+            Inc.</strong><small>Business plan</small></span></div>
+    </div>
+  </aside>
+  <main class="content-area">
+    <header class="topbar"><button class="mobile-brand" type="button" aria-label="Northstar"><span
+          class="brand-mark">UM</span></button>
+      <div class="search-box"><span aria-hidden="true">⌕</span><input [(ngModel)]="searchTerm" type="search"
+          placeholder="Search people" aria-label="Search people"></div>
+      <div class="profile-actions"><button class="icon-button" type="button"
+          aria-label="Notifications">◌</button><button class="avatar-button" type="button" (click)="logout()"
+          aria-label="Sign out">DK</button></div>
+    </header>
+    <section class="page-header">
+      <div>
+        <p class="eyebrow">Directory</p>
+        <h1>People</h1>
+        <p class="page-copy">Manage everyone in your workspace from one place.</p>
+      </div><button class="primary-button" type="button" (click)="openCreate()"><span aria-hidden="true">+</span> Add
+        person</button>
+    </section>
+    <section class="summary-grid" aria-label="Directory summary">
+      <article>
+        <p>Total people</p><strong>{{ (users$ | async)?.length || 0 }}</strong><span>Active workspace members</span>
+      </article>
+      <article>
+        <p>Departments</p><strong>4</strong><span>Across your organization</span>
+      </article>
+      <article>
+        <p>Directory status</p><strong class="status-text">Healthy</strong><span><i></i> All records synced</span>
+      </article>
+    </section>
+    <section class="directory-panel" aria-labelledby="directory-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="directory-title">All people</h2>
+          <p>Keep profiles accurate and your team connected.</p>
+        </div><button class="secondary-button" type="button" (click)="ngOnInit()">Refresh</button>
+      </div>
+      <p class="error-message" *ngIf="error$ | async">{{ error$ | async }}</p>
+      <div class="loading-state" *ngIf="loading$ | async">Loading people records…</div>
+      <div class="table-wrap" *ngIf="!(loading$ | async)">
+        <table>
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Job role</th>
+              <th>Member ID</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers((users$ | async) || [])">
+              <td>
+                <div class="person-cell"><span class="person-avatar">{{ user.username.slice(0, 1).toUpperCase()
+                    }}</span><span><strong>{{ user.username }}</strong><small>{{ user.email }}</small></span></div>
+              </td>
+              <td><span class="role-pill" [class.role-tech]="user.jobRole === 'tech'"
+                  [class.role-id]="user.jobRole === 'id'" [class.role-gd]="user.jobRole === 'gd'"
+                  [class.role-qa]="user.jobRole === 'qa'">{{ user.jobRole | uppercase }}</span></td>
+              <td class="member-id">#USR-{{ user.id | number:'3.0-0' }}</td>
+              <td class="row-actions"><button type="button" (click)="openEdit(user)">Edit</button><button type="button"
+                  class="delete-action" (click)="remove(user)">Remove</button></td>
+            </tr>
+            <tr *ngIf="filteredUsers((users$ | async) || []).length === 0">
+              <td colspan="4" class="empty-state">No people match your search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()">
+  <section class="user-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"
+    (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">People directory</p>
+        <h2 id="form-title">{{ editingUser ? 'Edit person' : 'Add a person' }}</h2>
+      </div><button class="close-button" type="button" (click)="closeForm()" aria-label="Close">×</button>
+    </div>
+    <form [formGroup]="userForm" (ngSubmit)="save()" novalidate>
+      <div class="field-group"><label for="person-name">Full name</label><input id="person-name"
+          formControlName="username" placeholder="e.g. Alex Morgan"><span class="field-error"
+          *ngIf="userForm.controls.username.touched && userForm.controls.username.invalid">Enter at least 3
+          characters.</span></div>
+      <div class="field-group"><label for="person-email">Work email</label><input id="person-email" type="email"
+          formControlName="email" placeholder="name&#64;company.com"><span class="field-error"
+          *ngIf="userForm.controls.email.touched && userForm.controls.email.invalid">Enter a valid email address.</span>
+      </div>
+      <div class="field-group"><label for="person-role">Job role</label><select id="person-role"
+          formControlName="jobRole">
+          <option *ngFor="let role of roles" [value]="role">{{ role | uppercase }}</option>
+        </select></div>
+      <div class="modal-actions"><button class="secondary-button" type="button"
+          (click)="closeForm()">Cancel</button><button class="primary-button" type="submit"
+          [disabled]="saving$ | async">{{ editingUser ? 'Save changes' : 'Add person' }}</button></div>
+    </form>
+  </section>
+</div>

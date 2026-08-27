@@ -1,27 +1,47 @@
-# UserManagement
+# Northstar User Management
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.2.16.
+A production-oriented Angular user directory built with NgRx and a local `json-server` REST API.
 
-## Development server
+## Technology
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- Angular 16 with reactive forms and route protection
+- NgRx Store, Effects, actions, reducers, and selectors
+- `json-server` for local CRUD endpoints
+- Responsive, accessible CSS interface with desktop and mobile layouts
 
-## Code scaffolding
+## Start the application
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Install packages once:
 
-## Build
+```bash
+npm install
+```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Start the mock API in one terminal:
 
-## Running unit tests
+```bash
+npm run api
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Start the Angular application in a second terminal:
 
-## Running end-to-end tests
+```bash
+npm start
+```
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+The frontend uses the users API at `http://localhost:3000/users`. Mock credentials are `admin` / `admin123`. Invalid credentials show an error without navigating.
 
-## Further help
+## Commands
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```bash
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+## Architecture
+
+- `src/app/auth`: Login UI, session actions/reducer/effects/selectors, and route guard.
+- `src/app/users`: User domain model, API service, NgRx CRUD state, and the directory dashboard.
+- `db.json`: Seed records for the local REST API.
+
+Authentication is intentionally mocked for this assignment. The authentication effect persists the active username in browser storage and the route guard protects the people directory. User commands flow through NgRx actions and effects; the service is the only layer that performs HTTP requests.
